@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT · 일주동물 팀빌더</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 멤버 추가 모달 -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <h2>멤버 추가</h2>
+
+    <div class="form-row">
+      <label>이름</label>
+      <input id="f-name" type="text" placeholder="홍길동" autocomplete="off" />
+    </div>
+    <div class="form-row">
+      <label>기수</label>
+      <input id="f-cohort" type="text" placeholder="28기" autocomplete="off" />
+    </div>
+    <div class="form-row">
+      <label>직무</label>
+      <div class="role-chips" id="role-chips">
+        <button type="button" class="role-chip" data-role="ID">ID</button>
+        <button type="button" class="role-chip" data-role="UX">UX</button>
+        <button type="button" class="role-chip" data-role="VD">VD</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>생년월일 <span class="label-hint">8자리 숫자</span></label>
+      <input id="f-birth" type="text" placeholder="19901231" maxlength="8" inputmode="numeric" autocomplete="off" />
+    </div>
+
+    <!-- 자동 계산 일주동물 미리보기 -->
+    <div id="animal-preview" class="animal-preview hidden">
+      <span id="preview-emoji"></span>
+      <div class="preview-text">
+        <span class="preview-label">일주동물</span>
+        <span id="preview-name"></span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="btn-cancel" class="btn-ghost">취소</button>
+      <button id="btn-confirm" class="btn-primary">추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- 좌측 사이드바 -->
+  <aside class="sidebar">
+
+    <!-- SAT 워드마크 -->
+    <div class="sat-header">
+      <span class="sat-logo">SAT</span>
+    </div>
+
+    <!-- 페이지 섹션 -->
+    <div class="sidebar-section">
+      <div class="section-label">
+        <span>페이지</span>
+        <button id="btn-add-page" class="icon-btn" title="페이지 추가">＋</button>
+      </div>
+      <ul id="page-list" class="page-list"></ul>
+    </div>
+
+    <!-- 구분선 -->
+    <div class="sidebar-divider"></div>
+
+    <!-- 멤버 섹션 -->
+    <div class="sidebar-section members-section">
+      <div class="section-label">
+        <span>멤버</span>
+        <button id="btn-add" class="icon-btn" title="멤버 추가">＋</button>
+      </div>
+      <ul id="member-list" class="member-list"></ul>
+    </div>
+
+  </aside>
+
+  <!-- 우측 캔버스 -->
+  <main class="canvas-area">
+    <div id="canvas" class="canvas">
+      <div class="canvas-hint" id="canvas-hint">
+        <p class="hint-main">회원을 추가하세요.</p>
+        <p class="hint-sub">화면을 클릭하면 멤버를 추가할 수 있습니다</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
