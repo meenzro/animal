@@ -353,6 +353,7 @@ function makeDraggable(wrapper, member) {
     wrapper.style.left = member.x + 'px';
     wrapper.style.top  = member.y + 'px';
     checkProximity(member);
+    applyRepulsion(member); // 드래그 중 상극 카드 밀어내기
   }
 
   function onUp() {
@@ -396,8 +397,65 @@ function finalizeProximity(moved) {
     const d = dist(moved, other);
     if (d < PROX) {
       const compat = getCompatibility(moved.animalId, other.animalId);
-      if (compat === 'bad') spawnSmoke(moved, other);
+      if (compat === 'bad') {
+        spawnSmoke(moved, other);
+        repelBurst(moved, other); // 드롭 시 튕겨내기
+      }
     }
+  });
+}
+
+// ── 드래그 중 상극 카드 밀어내기 ──────────────────────────
+const REPEL_R = 170; // 반발 시작 거리
+
+function applyRepulsion(moved) {
+  currentMembers().forEach(other => {
+    if (other.id === moved.id) return;
+    if (getCompatibility(moved.animalId, other.animalId) !== 'bad') return;
+    const ca = cardCenter(moved), cb = cardCenter(other);
+    const dx = cb.x - ca.x, dy = cb.y - ca.y;
+    const d  = Math.hypot(dx, dy);
+    if (d < REPEL_R && d > 1) {
+      // 가까울수록 강하게 밀어냄 (최대 ~16px/frame)
+      const force = ((REPEL_R - d) / REPEL_R) * 16;
+      const nx = dx / d, ny = dy / d;
+      other.x += nx * force;
+      other.y += ny * force;
+      if (other.wrapperEl) {
+        other.wrapperEl.style.left = other.x + 'px';
+        other.wrapperEl.style.top  = other.y + 'px';
+      }
+      checkProximity(other);
+    }
+  });
+}
+
+// ── 드롭 시 반발 폭발 ─────────────────────────────────────
+function repelBurst(mA, mB) {
+  const ca = cardCenter(mA), cb = cardCenter(mB);
+  const dx = cb.x - ca.x, dy = cb.y - ca.y;
+  const d  = Math.hypot(dx, dy);
+  if (d < 1) return;
+  const nx = dx / d, ny = dy / d;
+  // 거리가 가까울수록 더 세게 튕김
+  const push = Math.max(40, (REPEL_R - d) * 0.7 + 50);
+
+  [[mA, -1], [mB, 1]].forEach(([m, sign]) => {
+    m.x += nx * sign * push;
+    m.y += ny * sign * push;
+    if (!m.wrapperEl) return;
+    const el = m.wrapperEl;
+    el.style.transition = 'left 0.45s cubic-bezier(0.22,1,0.36,1), top 0.45s cubic-bezier(0.22,1,0.36,1)';
+    el.style.left = m.x + 'px';
+    el.style.top  = m.y + 'px';
+    // 흔들림 애니메이션
+    el.querySelector('.member-card').classList.add('card-repel-shake');
+    setTimeout(() => {
+      el.style.transition = '';
+      if (el.querySelector('.member-card'))
+        el.querySelector('.member-card').classList.remove('card-repel-shake');
+      checkProximity(m);
+    }, 480);
   });
 }
 
