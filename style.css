@@ -170,15 +170,37 @@ body {
   align-items: center;
   gap: 9px;
   padding: 7px 10px;
-  cursor: pointer;
+  cursor: grab;
   border-radius: 6px;
-  transition: background 0.12s;
+  transition: background 0.12s, opacity 0.2s;
   opacity: 0;
   transform: translateX(-12px);
   animation: slideIn 0.28s cubic-bezier(.22,.68,0,1.2) forwards;
 }
 @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
 .member-item:hover { background: rgba(255,255,255,0.04); }
+.member-item.member-placed {
+  opacity: 0.32;
+  cursor: default;
+}
+.member-item.member-placed:hover { background: transparent; }
+
+/* ── 로스터 드래그 고스트 ─────────────────────────────────── */
+.roster-drag-ghost {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ghost-color, #888);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: 0 0 20px var(--ghost-color, #888)66;
+  transform: scale(1.08);
+}
 
 .member-avatar-sm {
   width: 28px;

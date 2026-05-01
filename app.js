@@ -25,6 +25,70 @@ function animalFromBirth(yyyymmdd) {
 }
 
 // ══════════════════════════════════════════════════════════
+//  사전 정의 멤버 로스터 (57명)
+// ══════════════════════════════════════════════════════════
+const ROSTER = [
+  { name: "정민서",  birth: "20001109" },
+  { name: "최완혁",  birth: "20001015" },
+  { name: "정민영",  birth: "20000906" },
+  { name: "송시헌",  birth: "20000803" },
+  { name: "서현빈",  birth: "20000726" },
+  { name: "나승환",  birth: "20000524" },
+  { name: "김도완",  birth: "20000421" },
+  { name: "박도현",  birth: "20000102" },
+  { name: "김시우",  birth: "20011104" },
+  { name: "양현지",  birth: "20010725" },
+  { name: "임준우",  birth: "20010726" },
+  { name: "이서희",  birth: "20010709" },
+  { name: "박정민",  birth: "20010702" },
+  { name: "박정민",  birth: "20010518" },
+  { name: "고유하",  birth: "20010409" },
+  { name: "정유진",  birth: "20010406" },
+  { name: "강동헌",  birth: "20010410" },
+  { name: "이지우",  birth: "20010305" },
+  { name: "양준홍",  birth: "20010306" },
+  { name: "김정현",  birth: "20010220" },
+  { name: "정채영",  birth: "20010214" },
+  { name: "김승희",  birth: "20010127" },
+  { name: "주형준",  birth: "20021229" },
+  { name: "서유빈",  birth: "20021217" },
+  { name: "윤지원",  birth: "20021123" },
+  { name: "박우희",  birth: "20021009" },
+  { name: "임채은",  birth: "20020918" },
+  { name: "권솔",    birth: "20020905" },
+  { name: "장별",    birth: "20020926" },
+  { name: "임찬주",  birth: "20020729" },
+  { name: "이정헌",  birth: "20020622" },
+  { name: "백채영",  birth: "20020515" },
+  { name: "이준영",  birth: "20020424" },
+  { name: "장유진",  birth: "20020304" },
+  { name: "이일여",  birth: "20020327" },
+  { name: "서주원",  birth: "20020123" },
+  { name: "조서현",  birth: "20020130" },
+  { name: "박세연",  birth: "20020130" },
+  { name: "전주현",  birth: "20020120" },
+  { name: "최선우",  birth: "20031103" },
+  { name: "김민우",  birth: "20031117" },
+  { name: "이화인",  birth: "20030908" },
+  { name: "서도윤",  birth: "20030925" },
+  { name: "김예영",  birth: "20030916" },
+  { name: "장은혜",  birth: "20030918" },
+  { name: "한예지",  birth: "20030905" },
+  { name: "윤현경",  birth: "20030814" },
+  { name: "박주원",  birth: "20030723" },
+  { name: "이채연",  birth: "20030524" },
+  { name: "전다빈",  birth: "20030428" },
+  { name: "이주은",  birth: "20030427" },
+  { name: "권세진",  birth: "20040824" },
+  { name: "김정빈",  birth: "20040616" },
+  { name: "김민정",  birth: "20040606" },
+  { name: "김소진",  birth: "20040302" },
+  { name: "윤영실",  birth: "20040226" },
+  { name: "김채은",  birth: "20040215" },
+];
+ROSTER.forEach((r, i) => { r.rIdx = i; });
+
+// ══════════════════════════════════════════════════════════
 //  상태
 // ══════════════════════════════════════════════════════════
 let pages        = [];
@@ -111,9 +175,43 @@ function renderPageList() {
 
 function renderMemberList() {
   memberListEl.innerHTML = '';
-  members
-    .filter(m => m.pageId === currentPageId)
-    .forEach(m => addSidebarItem(m, ANIMAL_MAP[m.animalId]));
+  ROSTER.forEach(item => {
+    const animal = animalFromBirth(item.birth);
+    if (!animal) return;
+    const placed = members.some(m => m.rIdx === item.rIdx && m.pageId === currentPageId);
+
+    const li = document.createElement('li');
+    li.className = 'member-item' + (placed ? ' member-placed' : '');
+
+    const img = document.createElement('img');
+    img.className = 'member-avatar-sm';
+    img.src = generateAvatarSvg(animal);
+    img.alt = item.name;
+    img.style.boxShadow = `0 0 0 1.5px ${animal.color}${placed ? '40' : '80'}`;
+
+    const info = document.createElement('div');
+    info.className = 'member-info-sm';
+    info.innerHTML = `
+      <span class="member-name-sm">${item.name}</span>
+      <span class="member-animal-sm">${animal.emoji} ${animal.name}</span>
+    `;
+
+    li.appendChild(img);
+    li.appendChild(info);
+    memberListEl.appendChild(li);
+
+    if (placed) {
+      li.addEventListener('click', () => {
+        const m = members.find(m => m.rIdx === item.rIdx && m.pageId === currentPageId);
+        if (!m || !m.wrapperEl) return;
+        const card = m.wrapperEl.querySelector('.member-card');
+        card.style.transform = 'scale(1.14)';
+        setTimeout(() => { card.style.transform = ''; }, 340);
+      });
+    } else {
+      li.addEventListener('mousedown', e => startRosterDrag({ ...item, animalId: animal.id }, e));
+    }
+  });
 }
 
 function updateHint() {
@@ -183,17 +281,7 @@ btnCancel.addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 modal.addEventListener('keydown', e => { if (e.key === 'Enter') addMember(); });
 
-// 캔버스 클릭 → 모달 열기 (멤버가 아무도 없을 때만)
-canvas.addEventListener('click', e => {
-  if (isDragging) return;
-  const hasMembers = members.some(m => m.pageId === currentPageId);
-  if (hasMembers) return;
-  if (e.target === canvas || e.target === canvasHint ||
-      e.target.classList.contains('hint-main') ||
-      e.target.classList.contains('hint-sub')) {
-    openModal();
-  }
-});
+// 캔버스 클릭: 로스터 드래그 방식이므로 별도 처리 없음
 
 // ══════════════════════════════════════════════════════════
 //  멤버 추가
@@ -223,56 +311,90 @@ function addMember() {
 function finalizeAdd(name, cohort, role, birth, animalId) {
   const id     = ++cardIdSeq;
   const animal = ANIMAL_MAP[animalId];
-  const size   = 148;
   const rect   = canvas.getBoundingClientRect();
-  const x = rect.width  / 2 - size / 2 + (Math.random() - 0.5) * rect.width  * 0.45;
-  const y = rect.height / 2 - size / 2 + (Math.random() - 0.5) * rect.height * 0.38;
+  const x = rect.width  / 2 - 74 + (Math.random() - 0.5) * rect.width  * 0.45;
+  const y = rect.height / 2 - 74 + (Math.random() - 0.5) * rect.height * 0.38;
 
   const member = { id, name, cohort, role, birth, animalId,
                    pageId: currentPageId, x, y, wrapperEl: null };
   members.push(member);
-
-  addSidebarItem(member, animal);
 
   const wrapperEl = createCard(member, animal);
   member.wrapperEl = wrapperEl;
   canvas.appendChild(wrapperEl);
 
   renderPageList();
+  renderMemberList();
   updateHint();
   closeModal();
 }
 
 // ══════════════════════════════════════════════════════════
-//  사이드바 항목
+//  사이드바 로스터 드래그 → 캔버스 배치
 // ══════════════════════════════════════════════════════════
-function addSidebarItem(member, animal) {
-  const li = document.createElement('li');
-  li.className = 'member-item';
+let rosterDragData = null;
+let rosterGhostEl  = null;
 
-  const img = document.createElement('img');
-  img.className = 'member-avatar-sm';
-  img.src = generateAvatarSvg(animal);
-  img.alt = member.name;
-  img.style.boxShadow = `0 0 0 1.5px ${animal.color}80`;
+function startRosterDrag(data, e) {
+  e.preventDefault();
+  rosterDragData = data;
+  const animal = ANIMAL_MAP[data.animalId];
 
-  const info = document.createElement('div');
-  info.className = 'member-info-sm';
-  info.innerHTML = `
-    <span class="member-name-sm">${member.name}</span>
-    <span class="member-animal-sm">${animal.emoji} ${animal.name}</span>
-  `;
+  rosterGhostEl = document.createElement('div');
+  rosterGhostEl.className = 'roster-drag-ghost';
+  rosterGhostEl.style.setProperty('--ghost-color', animal.color);
+  rosterGhostEl.style.background = animal.color + '22';
+  rosterGhostEl.textContent = animal.emoji;
+  document.body.appendChild(rosterGhostEl);
+  moveGhost(e);
 
-  li.appendChild(img);
-  li.appendChild(info);
-  memberListEl.appendChild(li);
+  document.addEventListener('mousemove', onRosterMove);
+  document.addEventListener('mouseup',   onRosterUp);
+}
 
-  li.addEventListener('click', () => {
-    if (!member.wrapperEl) return;
-    const card = member.wrapperEl.querySelector('.member-card');
-    card.style.transform = 'scale(1.14)';
-    setTimeout(() => { card.style.transform = ''; }, 340);
-  });
+function moveGhost(e) {
+  if (!rosterGhostEl) return;
+  rosterGhostEl.style.left = (e.clientX - 36) + 'px';
+  rosterGhostEl.style.top  = (e.clientY - 36) + 'px';
+}
+
+function onRosterMove(e) { moveGhost(e); }
+
+function onRosterUp(e) {
+  if (rosterGhostEl) { rosterGhostEl.remove(); rosterGhostEl = null; }
+  document.removeEventListener('mousemove', onRosterMove);
+  document.removeEventListener('mouseup',   onRosterUp);
+
+  if (!rosterDragData) return;
+  const canvasRect = canvas.getBoundingClientRect();
+  if (e.clientX >= canvasRect.left && e.clientX <= canvasRect.right &&
+      e.clientY >= canvasRect.top  && e.clientY <= canvasRect.bottom) {
+    placeRosterItem(rosterDragData,
+      e.clientX - canvasRect.left - 74,
+      e.clientY - canvasRect.top  - 74);
+  }
+  rosterDragData = null;
+}
+
+function placeRosterItem(data, x, y) {
+  if (members.some(m => m.rIdx === data.rIdx && m.pageId === currentPageId)) return;
+
+  const animal = ANIMAL_MAP[data.animalId];
+  const id     = ++cardIdSeq;
+  const member = {
+    id, name: data.name, cohort: '', role: '', birth: data.birth,
+    animalId: data.animalId, rIdx: data.rIdx,
+    pageId: currentPageId, x, y, wrapperEl: null,
+  };
+  members.push(member);
+
+  const wrapperEl = createCard(member, animal);
+  member.wrapperEl = wrapperEl;
+  canvas.appendChild(wrapperEl);
+
+  renderPageList();
+  renderMemberList();
+  updateHint();
 }
 
 // ══════════════════════════════════════════════════════════
